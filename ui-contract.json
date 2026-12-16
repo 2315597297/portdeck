@@ -1,0 +1,111 @@
+{
+  "schema_version": "2.0",
+  "project": "PortDeck",
+  "purpose": "Machine-readable UI & API contract for building drop-in custom UIs under ~/.portdeck/ui/<theme-name>/index.html.",
+  "drop_in_location": "~/.portdeck/ui/<theme-name>/index.html",
+  "optional_manifest": "~/.portdeck/ui/<theme-name>/theme.json (fields: name, description)",
+  "sdk_url": "/sdk/portdeck-sdk.js",
+  "sdk_usage": "const deck = window.PortDeckSDK.createClient(); deck.subscribe(snapshot => render(snapshot));",
+  "http_endpoints": {
+    "snapshot": { "method": "GET", "path": "/api/v1/snapshot", "returns": "Snapshot" },
+    "live_events_sse": { "method": "GET", "path": "/api/v1/events", "event": "snapshot", "returns": "Snapshot JSON per event" },
+    "scan_now": { "method": "POST", "path": "/api/v1/scan", "returns": "Snapshot" },
+    "create_service": {
+      "method": "POST",
+      "path": "/api/v1/services",
+      "body": {
+        "name": "string (required)",
+        "url": "string (direct http/https URL, optional if port is provided)",
+        "port": "int (local port, optional if url is provided)",
+        "collection": "string (DeckGroup ID or name)",
+        "group": "string (multi-port stack key)",
+        "project": "string",
+        "session": "string",
+        "cwd": "string",
+        "default_path": "string",
+        "jump_url": "string (e.g. vscode://file/...)",
+        "note": "string",
+        "cover_url": "string",
+        "cover_preset": "string"
+      }
+    },
+    "update_service": {
+      "method": "PATCH",
+      "path": "/api/v1/services/:id",
+      "note": "Works on both bookmarked and auto-discovered IDs (persists customizations across restarts)."
+    },
+    "delete_service": { "method": "DELETE", "path": "/api/v1/services/:id" },
+    "batch_organize": {
+      "method": "POST",
+      "path": "/api/v1/services/batch-organize",
+      "body": { "items": "OrganizeAction[]" }
+    },
+    "service_action": {
+      "method": "POST",
+      "path": "/api/v1/services/:id/action",
+      "body": { "action": "stop | kill | open_folder | focus_app" }
+    },
+    "list_groups": { "method": "GET", "path": "/api/v1/groups" },
+    "create_group": { "method": "POST", "path": "/api/v1/groups", "body": { "name": "string", "color": "orange | emerald | amber | cyan | rose | zinc" } },
+    "update_group": { "method": "PATCH", "path": "/api/v1/groups/:id", "body": { "name": "string?", "color": "string?", "collapsed": "bool?", "order": "int?" } },
+    "delete_group": { "method": "DELETE", "path": "/api/v1/groups/:id", "note": "Dissolves group while preserving all member cards." },
+    "save_deck_layout": { "method": "POST", "path": "/api/v1/deck/layout", "body": { "card_order": "string[]?", "group_order": "string[]?", "assignments": "Array<{ service_ids: string[], collection: string }>?" } },
+    "upload_cover": { "method": "POST", "path": "/api/v1/covers", "body": { "data_url": "data:image/png;base64,..." } },
+    "fetch_cover": { "method": "POST", "path": "/api/v1/covers/fetch", "body": { "target": "string", "source": "http(s) URL or localhost image path", "is_group": "bool" } },
+    "list_ui_themes": { "method": "GET", "path": "/api/v1/ui/themes" },
+    "switch_ui_theme": { "method": "POST", "path": "/api/v1/ui/active", "body": { "id": "builtin | <folder-name>" } },
+    "list_locales": { "method": "GET", "path": "/api/v1/locales", "note": "Discovers drop-in ~/.portdeck/locales/*.yaml packs at runtime." },
+    "get_locale_yaml": { "method": "GET", "path": "/api/v1/locales/:code", "returns": "text/yaml" },
+    "cluster_join_token": { "method": "POST", "path": "/api/v1/cluster/join-token", "returns": "{ token, join_url, ps_cmd, cmd_download_url, sh_cmd, firewall, expires_at }" },
+    "mcp_single_entry": { "method": "POST", "path": "/mcp", "protocol": "JSON-RPC 2.0 Streamable HTTP MCP (1 tool: portdeck)" }
+  },
+  "state_tree": {
+    "Snapshot": {
+      "version": "string",
+      "hub_port": "int",
+      "hub_host": "string",
+      "active_ui": "string",
+      "available_uis": "UIThemeInfo[]",
+      "nodes": "Node[]",
+      "groups": "DeckGroup[]",
+      "card_order": "string[]",
+      "services": "Service[]",
+      "stats": {
+        "total_services": "int",
+        "running_services": "int",
+        "discovered_services": "int",
+        "system_services": "int",
+        "total_memory_mb": "float",
+        "heavy_idle_count": "int",
+        "online_nodes": "int"
+      }
+    },
+    "Service": {
+      "identity": ["id", "slug", "name", "node_id", "node_name", "mode", "status", "is_system", "pinned", "hidden"],
+      "routing": ["port", "bind_addr", "default_path", "target_url", "direct_url", "is_http", "has_web_ui", "launch_kind", "port_role", "page_title", "page_description"],
+      "grouping": ["collection", "group", "auto_group", "auto_group_reason"],
+      "context": ["project", "session", "agent", "jump_url", "cwd", "exe_path", "git_branch", "is_worktree", "framework", "app_kind", "tags", "note"],
+      "visuals": ["icon_url", "cover_url", "cover_preset", "accent_color"],
+      "telemetry": ["pid", "process_name", "command_line", "memory_mb", "process_count", "shared_port_count", "process_tree", "memory_history", "total_uptime_s", "idle_seconds"]
+    }
+  },
+  "recommended_hierarchy": {
+    "L1_card": "Cover/extracted-icon header, status indicator, name, direct port/URL, process-tree memory pill, Open / Focus App / Inspect controls.",
+    "L2_inspector": "Multi-port vertical roster (when stacked), direct URL, exclusive process-tree RAM breakdown + sparkline, working folder + Open Folder, cover & group editor."
+  },
+  "css_tokens": [
+    "--bg-canvas",
+    "--bg-surface",
+    "--bg-elevated",
+    "--bg-inset",
+    "--border-hairline",
+    "--border-strong",
+    "--text-primary",
+    "--text-secondary",
+    "--text-muted",
+    "--led-running",
+    "--led-sleeping",
+    "--led-error",
+    "--accent-signal"
+  ]
+}

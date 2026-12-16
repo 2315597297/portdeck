@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ui-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ui/package-lock.json
+      - name: Install, Type-Check & Build Embedded UI
+        working-directory: ui
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build:embed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uidist
+          path: internal/server/uidist
+
+  go-test-and-build:
+    needs: ui-build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: uidist
+          path: internal/server/uidist
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Check Go Formatting
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l cmd internal)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test -v -count=1 ./...
+      - name: Build Binary
+        env:
+          CGO_ENABLED: '0'
+        run: go build -trimpath -o portdeck-bin ./cmd/portdeck

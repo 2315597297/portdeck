@@ -1,0 +1,438 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Neutral dark charcoal palette */
+  --bg-canvas: #09090b;
+  --bg-ambient: radial-gradient(ellipse 70% 34% at 50% -8%, rgba(255, 255, 255, 0.036), transparent 64%);
+  --bg-surface: #111113;
+  --bg-surface-hover: #1d1d22;
+  --bg-elevated: #131316;
+  --bg-inset: #0c0c0e;
+  --bg-glass: rgba(9, 9, 11, 0.82);
+
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.19);
+  --border-hover: rgba(255, 255, 255, 0.32);
+  --border-inner: rgba(255, 255, 255, 0.055);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --btn-primary-bg: #f4f4f5;
+  --btn-primary-text: #09090b;
+  --btn-primary-hover: #ffffff;
+
+  --led-running: #10b981;
+  --led-running-glow: rgba(16, 185, 129, 0.56);
+  --led-sleeping: #f59e0b;
+  --led-sleeping-glow: rgba(245, 158, 11, 0.45);
+  --led-error: #ef4444;
+  --led-stopped: #52525b;
+  /* Signal orange accent */
+  --accent-signal: #f97316;
+  --accent-warm: #f97316;
+
+  --spotlight-card: rgba(255, 255, 255, 0.065);
+  --spotlight-border: rgba(255, 255, 255, 0.28);
+  --sheen-btn: rgba(255, 255, 255, 0.14);
+  --hover-pill-bg: rgba(255, 255, 255, 0.13);
+  --hover-pill-border: rgba(255, 255, 255, 0.16);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 10px 30px -14px rgba(0, 0, 0, 0.78);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.09) inset, 0 22px 46px -16px rgba(0, 0, 0, 0.9);
+  --shadow-elevated: 0 28px 72px -16px rgba(0, 0, 0, 0.9);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f4f3ef;
+  --bg-ambient: radial-gradient(ellipse 75% 40% at 50% -10%, rgba(24, 24, 27, 0.035), transparent 65%);
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f5f4f0;
+  --bg-elevated: #ffffff;
+  --bg-inset: #ecebe6;
+  --bg-glass: rgba(244, 243, 239, 0.86);
+
+  --border-hairline: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.22);
+  --border-hover: rgba(24, 24, 27, 0.34);
+  --border-inner: rgba(255, 255, 255, 0.9);
+
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+
+  --btn-primary-bg: #18181b;
+  --btn-primary-text: #fafafa;
+  --btn-primary-hover: #27272a;
+
+  --led-running: #059669;
+  --led-running-glow: rgba(5, 150, 105, 0.42);
+  --led-sleeping: #d97706;
+  --led-sleeping-glow: rgba(217, 119, 6, 0.35);
+  --led-error: #dc2626;
+  --led-stopped: #a1a1aa;
+  --accent-signal: #ea580c;
+  --accent-warm: #ea580c;
+
+  --spotlight-card: rgba(24, 24, 27, 0.045);
+  --spotlight-border: rgba(24, 24, 27, 0.24);
+  --sheen-btn: rgba(24, 24, 27, 0.08);
+  --hover-pill-bg: rgba(24, 24, 27, 0.085);
+  --hover-pill-border: rgba(24, 24, 27, 0.14);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 4px 16px -6px rgba(24, 24, 27, 0.08);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 16px 32px -12px rgba(24, 24, 27, 0.15);
+  --shadow-elevated: 0 24px 64px -14px rgba(24, 24, 27, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  background-image: var(--bg-ambient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.surface-card:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Pause hover spotlights and backdrop blurs while dragging cards */
+body.portdeck-dragging {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+body.portdeck-dragging .surface-card {
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+body.portdeck-dragging .surface-card *,
+body.portdeck-dragging header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.portdeck-dragging .card-spotlight,
+body.portdeck-dragging .card-border-glow {
+  opacity: 0 !important;
+}
+
+/* Translucent empty-state stage panel */
+.empty-deck-stage {
+  position: relative;
+  border: 1px solid var(--border-hairline);
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 72%),
+    linear-gradient(180deg, rgba(20, 20, 23, 0.56) 0%, rgba(12, 12, 14, 0.42) 100%);
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="light"] .empty-deck-stage {
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(244, 243, 239, 0.58) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Subtle grid overlay shared by preset and custom cover images */
+.cover-micro-grid {
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.card-spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-card),
+    transparent 68%
+  );
+}
+
+.surface-card:hover .card-spotlight {
+  opacity: 1;
+}
+
+.card-border-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight-border),
+    transparent 66%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.surface-card:hover .card-border-glow {
+  opacity: 1;
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: radial-gradient(
+    90px circle at var(--bx, 50%) var(--by, 50%),
+    var(--sheen-btn),
+    transparent 70%
+  );
+}
+
+.btn-sheen:hover::after {
+  opacity: 1;
+}
+
+.tactile-btn {
+  cursor: pointer;
+  transition: transform 110ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+}
+
+.tactile-btn:active {
+  transform: scale(0.96);
+}
+
+/* Native CSS interactive button classes — never overridden by inline style specificity */
+.ctrl-btn {
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
+}
+
+.ctrl-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px -10px rgba(0, 0, 0, 0.72);
+}
+
+.ctrl-btn-strong {
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
+}
+
+.ctrl-btn-strong:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px -10px rgba(0, 0, 0, 0.75);
+}
+
+.ctrl-btn-muted {
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 160ms ease;
+}
+
+.ctrl-btn-muted:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ctrl-btn-inset {
+  cursor: pointer;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.ctrl-btn-inset:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.ctrl-icon-btn {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  opacity: 0.78;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 110ms ease;
+}
+
+.ctrl-icon-btn:hover {
+  background: var(--hover-pill-bg);
+  border-color: var(--hover-pill-border);
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.ctrl-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.ctrl-icon-btn-danger {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  opacity: 0.78;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 110ms ease;
+}
+
+.ctrl-icon-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #f87171;
+  opacity: 1;
+}
+
+.ctrl-icon-btn-danger:active {
+  transform: scale(0.94);
+}
+
+/* Rail tab pills (filter, group, and machine rails) */
+.rail-tab {
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color 130ms ease, transform 110ms ease;
+}
+
+.rail-tab:hover,
+.rail-tab[data-active="true"] {
+  color: var(--text-primary);
+}
+
+.rail-tab-active-bg {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.rail-tab:hover .rail-tab-active-bg {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px -10px rgba(0, 0, 0, 0.8);
+}
+
+.rail-tab-hover-bg {
+  background: var(--hover-pill-bg);
+  border: 1px solid var(--hover-pill-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.port-chip-btn {
+  cursor: pointer;
+  background: rgba(9, 9, 11, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.port-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.led-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.led-running {
+  background: var(--led-running);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.14), 0 0 9px var(--led-running-glow);
+}
+
+.led-sleeping {
+  background: var(--led-sleeping);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14), 0 0 8px var(--led-sleeping-glow);
+  animation: led-breathe 2.4s ease-in-out infinite;
+}
+
+.led-error {
+  background: var(--led-error);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+}
+
+.led-stopped {
+  background: var(--led-stopped);
+}
+
+@keyframes led-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}

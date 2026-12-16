@@ -1,0 +1,12 @@
+{
+  "name": "portdeck",
+  "displayName": "PortDeck",
+  "description": "Single-entry passive MCP tool (~450 tokens) to inspect active local ports, organize project groups, set covers/notes, and bookmark direct URLs on http://localhost:19800 with zero traffic interception.",
+  "version": "0.2.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Check all running local ports and memory usage in PortDeck",
+    "Create a group in PortDeck and organize my active dev servers into it",
+    "Bookmark my frequently used web dashboards and local ports in PortDeck with short notes"
+  ]
+}

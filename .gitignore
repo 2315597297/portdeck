@@ -1,0 +1,17 @@
+# Binaries & build outputs
+/portdeck
+/portdeck.exe
+/dist/
+*.exe
+
+# UI build dependencies & TypeScript cache
+ui/node_modules/
+ui/dist/
+*.tsbuildinfo
+internal/server/uidist/*
+!internal/server/uidist/.gitkeep
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.tmp

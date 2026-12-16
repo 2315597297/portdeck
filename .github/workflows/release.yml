@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  ui-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: ui/package-lock.json
+      - name: Install, Type-Check & Build Embedded UI
+        working-directory: ui
+        run: |
+          npm ci
+          npx tsc --noEmit
+          npm run build:embed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uidist
+          path: internal/server/uidist
+
+  release:
+    needs: ui-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: uidist
+          path: internal/server/uidist
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: Cross-Compile Zero-CGO Binaries
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+
+          # Windows: keep symbol tables (do not pass -s -w) to avoid AV false positives on unsigned binaries.
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath \
+            -ldflags="-X main.version=${VERSION}" \
+            -o dist/portdeck-windows-amd64.exe ./cmd/portdeck
+
+          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64; do
+            GOOS="${target%/*}"
+            GOARCH="${target#*/}"
+            CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" go build -trimpath \
+              -ldflags="-X main.version=${VERSION}" \
+              -o "dist/portdeck-${GOOS}-${GOARCH}" ./cmd/portdeck
+          done
+
+          (cd dist && sha256sum portdeck-* > checksums.txt)
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "PortDeck ${GITHUB_REF_NAME}" \
+            --generate-notes
